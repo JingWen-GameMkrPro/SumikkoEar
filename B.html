@@ -3,14 +3,63 @@
   <head>
     <meta charset="UTF-8" />
     <title>視窗 B</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background: transparent;
+        overflow: hidden;
+        -webkit-app-region: drag; /* 整頁皆可拖曳 */
+      }
+
+      #above {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 90%; /* 上 90%，下自動留 10% */
+        object-fit: contain;
+        -webkit-app-region: drag;
+        z-index: 5;
+      }
+      #bottom {
+        position: absolute;
+        bottom: 5%;
+        left: 0;
+        width: 100%;
+        height: 10%;
+        /* 置中關鍵 */
+        display: flex;
+        align-items: center; /* 垂直置中 */
+        justify-content: center; /* 水平置中 */
+        /* 如果這區要接 dblclick，就要 no-drag */
+        -webkit-app-region: no-drag;
+        pointer-events: auto;
+        z-index: 5;
+      }
+
+      #bottom h1 {
+        margin: 0;
+        pointer-events: none;
+        user-select: none;
+        color: #fff;
+        /* 3) 更进阶：clamp(最小, 理想, 最大) */
+        font-size: clamp(12px, 2vh, 24px);
+      }
+    </style>
   </head>
   <body>
-    <h1>這是視窗 B</h1>
-    <button id="switch-btn">切換到 視窗 A</button>
-
+    <img id="above" src="assets/animal.png" alt="Animal" />
+    <div id="bottom"><h1>這是視窗 B</h1></div>
     <script>
       const { ipcRenderer } = require("electron");
-      document.getElementById("switch-btn").addEventListener("click", () => {
+      const bottom = document.getElementById("bottom");
+
+      bottom.addEventListener("dblclick", (e) => {
+        // 這裡做你要的事——例如切換最大化／還原
         ipcRenderer.send("switch-window");
       });
     </script>

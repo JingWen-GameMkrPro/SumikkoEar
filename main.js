@@ -19,6 +19,9 @@ function createWindows() {
     width: 800,
     height: 600,
     show: false,
+    frame: false,
+    transparent: true,
+    movable: true,
     webPreferences: {
       nodeIntegration: true,
       contextIsolation: false,
