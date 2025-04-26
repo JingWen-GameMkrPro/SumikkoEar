@@ -28,6 +28,7 @@ function createWindows() {
     },
   });
   winB.loadFile("B.html");
+  winB.setAlwaysOnTop(true);
   // 切換視窗，並保持剛隱藏視窗的位置
   ipcMain.on("switch-window", () => {
     if (winA.isVisible()) {
@@ -38,11 +39,20 @@ function createWindows() {
       winB.setBounds(bounds);
       winB.show();
     } else {
-      const bounds = winB.getBounds();
       winB.hide();
-      winA.setBounds(bounds);
       winA.show();
+      winA.setBounds({ width: 800, height: 600 });
     }
+  });
+
+  // 失去焦點：置頂＋半透明＋告訴 renderer 切換到「蘋果圖」
+  winB.on("blur", () => {
+    winB.webContents.send("winB-blurred");
+  });
+
+  // 拿回焦點：恢復正常＋告訴 renderer 還原 UI
+  winB.on("focus", () => {
+    winB.webContents.send("winB-focused");
   });
 
   // macOS 點 Dock icon 重新開 app
@@ -53,6 +63,7 @@ function createWindows() {
   winA.on("closed", () => {
     if (process.platform !== "darwin") app.quit();
   });
+
   winB.on("closed", () => {
     if (process.platform !== "darwin") app.quit();
   });
