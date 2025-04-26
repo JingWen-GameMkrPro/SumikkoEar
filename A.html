@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>視窗 A</title>
+  </head>
+  <body>
+    <h1>這是視窗 A</h1>
+    <button id="switch-btn">切換到 視窗 B</button>
+
+    <script>
+      const { ipcRenderer } = require("electron");
+      document.getElementById("switch-btn").addEventListener("click", () => {
+        ipcRenderer.send("switch-window");
+      });
+    </script>
+  </body>
+</html>

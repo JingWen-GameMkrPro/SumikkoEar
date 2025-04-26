@@ -1,43 +1,58 @@
-// Modules to control application life and create native browser window
-const { app, BrowserWindow } = require('electron')
-const path = require('node:path')
+const { app, BrowserWindow, ipcMain } = require("electron");
 
-function createWindow () {
-  // Create the browser window.
-  const mainWindow = new BrowserWindow({
+let winA, winB;
+
+function createWindows() {
+  // 建立視窗 A
+  winA = new BrowserWindow({
     width: 800,
     height: 600,
     webPreferences: {
-      preload: path.join(__dirname, 'preload.js')
+      nodeIntegration: true,
+      contextIsolation: false,
+    },
+  });
+  winA.loadFile("A.html");
+
+  // 建立視窗 B（預設隱藏）
+  winB = new BrowserWindow({
+    width: 800,
+    height: 600,
+    show: false,
+    webPreferences: {
+      nodeIntegration: true,
+      contextIsolation: false,
+    },
+  });
+  winB.loadFile("B.html");
+  // 切換視窗，並保持剛隱藏視窗的位置
+  ipcMain.on("switch-window", () => {
+    if (winA.isVisible()) {
+      // 取 A 的 bounds
+      const bounds = winA.getBounds();
+      winA.hide();
+      // 將 B 移到同樣位置、大小
+      winB.setBounds(bounds);
+      winB.show();
+    } else {
+      const bounds = winB.getBounds();
+      winB.hide();
+      winA.setBounds(bounds);
+      winA.show();
     }
-  })
+  });
 
-  // and load the index.html of the app.
-  mainWindow.loadFile('index.html')
+  // macOS 點 Dock icon 重新開 app
+  app.on("activate", () => {
+    if (BrowserWindow.getAllWindows().length === 0) createWindows();
+  });
 
-  // Open the DevTools.
-  // mainWindow.webContents.openDevTools()
+  winA.on("closed", () => {
+    if (process.platform !== "darwin") app.quit();
+  });
+  winB.on("closed", () => {
+    if (process.platform !== "darwin") app.quit();
+  });
 }
 
-// This method will be called when Electron has finished
-// initialization and is ready to create browser windows.
-// Some APIs can only be used after this event occurs.
-app.whenReady().then(() => {
-  createWindow()
-
-  app.on('activate', function () {
-    // On macOS it's common to re-create a window in the app when the
-    // dock icon is clicked and there are no other windows open.
-    if (BrowserWindow.getAllWindows().length === 0) createWindow()
-  })
-})
-
-// Quit when all windows are closed, except on macOS. There, it's common
-// for applications and their menu bar to stay active until the user quits
-// explicitly with Cmd + Q.
-app.on('window-all-closed', function () {
-  if (process.platform !== 'darwin') app.quit()
-})
-
-// In this file you can include the rest of your app's specific main process
-// code. You can also put them in separate files and require them here.
+app.whenReady().then(createWindows);
